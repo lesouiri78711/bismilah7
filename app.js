@@ -579,7 +579,7 @@ function validateRecitation(){
   } else {
     markLearned(s,recCtx.v);
   }
-  save(); closeModal(); render(); celebrate();
+  save(); closeModal(); render(); celebrate(s);
 }
 
 function markLearned(s,v,skipToast){
@@ -591,12 +591,22 @@ function markLearned(s,v,skipToast){
   if(ses && ses.surah===s && ses.verses.includes(v) && !ses.done.includes(v)) ses.done.push(v);
   markDay();
 }
-function celebrate(){
+function celebrate(s){
+  const total=totalLearned();
+  const t=BY_NUM[s];
+  const done=t && surahLearnedCount(s)>=t.verses.length;
+  let msg;
+  if(done){ msg="Machâ'Allah ! "+t.frName+" est terminée · un palmier de plus dans votre jardin 🌴"; }
+  else if([10,25,50,100,200,300,400,500].indexOf(total)>=0){ msg=total+" versets appris ✓ Continuez, votre jardin s'embellit."; }
+  else { const m=["Verset validé ✓ Qu'Allah facilite la suite.","Bravo, un verset de plus.","C'est enregistré ✓ Votre jardin grandit.","Belle constance ✓ Chaque verset compte.","Un pas de plus vers la sourate complète.","Excellent rythme ✓ Continuez ainsi."]; msg=m[total%m.length]; }
+  showCelebration(msg);
+}
+function showCelebration(msg){
   const el=document.createElement("div");
   el.style.cssText="position:fixed;left:0;right:0;bottom:96px;text-align:center;z-index:50;pointer-events:none;font-weight:600;color:#0f3d2e;background:#eaf4ee;margin:0 40px;padding:12px;border-radius:14px;box-shadow:0 8px 30px rgba(15,61,46,.15)";
-  el.textContent="Verset validé ✓ Qu'Allah facilite la suite.";
+  el.textContent=msg;
   document.body.appendChild(el);
-  setTimeout(()=>el.remove(),2200);
+  setTimeout(()=>el.remove(),2600);
 }
 
 /* ---------- révision ---------- */
