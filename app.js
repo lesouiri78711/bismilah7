@@ -74,6 +74,7 @@ function load(){
   }
   st.settings=st.settings||{reciter:RECITERS[0][0],pace:"auto"};
   if(st.settings.info===undefined) st.settings.info=true;
+  if(!st.settings.name) st.settings.name="Samir";
   if(!st.settings.order || st.settings.orderV!==3){ st.settings.order="nass"; st.settings.orderV=3; }
   if(!ORDER.includes(st.activeSurah)) st.activeSurah=ORDER[0];
   return st;
@@ -668,6 +669,7 @@ function openSettings(){
     regSel.value=st.settings.region||"ma";
   }
   updateQiraaNote();
+  const nm=document.getElementById("nameInp"); if(nm) nm.value=st.settings.name||"Samir";
   const it=document.getElementById("infoToggle"); if(it) it.checked=st.settings.info!==false;
   sheet.classList.add("open"); backdrop.classList.add("open");
   try{ if(!history.state || !history.state.settingsOpen) history.pushState({settingsOpen:true},""); }catch(e){}
@@ -702,6 +704,8 @@ if(orderSel) orderSel.onchange=e=>{
   if(first) st.activeSurah=first;
   save(); render();
 };
+const nameInp=document.getElementById("nameInp");
+if(nameInp) nameInp.oninput=e=>{ st.settings.name=e.target.value.trim()||"Samir"; save(); };
 const infoToggle=document.getElementById("infoToggle");
 if(infoToggle) infoToggle.onchange=e=>{ st.settings.info=e.target.checked; save(); render(); };
 document.getElementById("exportBtn").onclick=()=>{
@@ -786,8 +790,9 @@ function renderGarden(){
   syncGarden();
   const trees=ORDER.filter(function(s){ return surahLearnedCount(s)>0; });
   const n=trees.length, done=doneSurahs().length;
+  const gardenName=(st.settings&&st.settings.name)||"Samir";
   if(!n){
-    view.innerHTML=`<div class="card"><div class="eyebrow">Mon jardin</div><h2>Le jardin attend sa première graine</h2>
+    view.innerHTML=`<div class="card"><div class="eyebrow">Le jardin de ${esc(gardenName)}</div><h2>Il attend sa première graine</h2>
       <p class="meta">Chaque sourate commencée y plante un palmier, qui grandit à chaque verset validé. Validez un premier verset, et il apparaîtra ici.</p></div>`;
     bind(); return;
   }
@@ -833,7 +838,7 @@ function renderGarden(){
     </svg>
     <div class="garden-badge">${n} palmier${n>1?"s":""} · ${totalLearned()} versets</div>
   </div>`;
-  view.innerHTML=`<div class="card"><div class="eyebrow">Mon jardin</div><h2>${n} palmier${n>1?"s":""} planté${n>1?"s":""}</h2>
+  view.innerHTML=`<div class="card"><div class="eyebrow">Le jardin de ${esc(gardenName)}</div><h2>${n} palmier${n>1?"s":""} planté${n>1?"s":""}</h2>
     <p class="meta">${done} sourate${done>1?"s":""} complète${done>1?"s":""} · ${totalLearned()} versets appris sur ${TOTAL_VERSES}. Touchez un arbre pour le détail.</p>
     <div class="progress"><i style="width:${Math.round(totalLearned()/TOTAL_VERSES*100)}%"></i></div></div>
     ${scene}
