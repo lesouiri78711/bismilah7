@@ -830,7 +830,7 @@ function renderGarden(){
   let decor="";
   if(n>=2) decor+='<div class="pond" style="left:'+Math.round(worldW*0.58)+'px"></div>';
   if(n>=3){
-    for(let k=0;k<3;k++){ decor+='<div class="lantern" style="left:'+Math.round(180+k*Math.max(220,worldW*0.18))+'px;bottom:'+(120+(k%2)*22)+'px"></div>'; }
+    for(let k=0;k<3;k++){ decor+='<div class="lantern" style="left:'+Math.round(180+k*Math.max(220,worldW*0.18))+'px;bottom:'+(120+(k%2)*22)+'px"><svg viewBox="0 0 24 62" width="24" height="62" aria-hidden="true"><rect x="11" y="0" width="2" height="16" fill="#8a7a5a"/><rect x="5" y="16" width="14" height="4" rx="2" fill="#b28a3e"/><path d="M6 20 h12 l-2 24 h-8 z" fill="#f5c96f" stroke="#b28a3e" stroke-width="1.2"/><circle cx="12" cy="32" r="3.6" fill="#fff4cd"/><rect x="3" y="44" width="18" height="4" rx="2" fill="#b28a3e"/><path d="M9 48 l3 6 l3 -6 z" fill="#b28a3e"/></svg></div>'; }
   }
   if(n>=6){
     decor+='<div class="kiosk" style="left:'+Math.round(worldW*0.16)+'px">'+
@@ -899,11 +899,11 @@ function renderGarden(){
     let down=false,startX=0,startScroll=0;
     w.addEventListener("pointerdown",function(e){
       if(e.pointerType!=="mouse") return;
-      down=true; startX=e.clientX; startScroll=w.scrollLeft; w.classList.add("grabbing");
+      e.preventDefault(); down=true; startX=e.clientX; startScroll=w.scrollLeft; w.classList.add("grabbing");
     });
     window.onpointermove=function(e){
       if(!down) return;
-      w.scrollLeft=startScroll-(e.clientX-startX);
+      w.scrollLeft=startScroll-(e.clientX-startX)*1.25;
     };
     window.onpointerup=function(){ down=false; w.classList.remove("grabbing"); };
     view.querySelectorAll("[data-walk]").forEach(function(b){
