@@ -141,3 +141,10 @@ body.has-player{padding-bottom:196px}
 
 .qiraa-note{font-size:11px;line-height:1.4;margin:8px 0 2px;opacity:.75}
 .qiraa-note.warn{opacity:1;color:#8a5a12}
+
+
+/* correctif : panneau de réglages toujours entièrement accessible */
+.sheet{max-height:88vh;overflow-y:auto;overscroll-behavior:contain;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.sheet-head{position:sticky;top:0;background:var(--card);z-index:3;padding:6px 0 12px;
+  margin:-6px 0 10px;border-bottom:1px solid var(--line)}
