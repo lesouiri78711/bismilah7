@@ -755,30 +755,29 @@ function syncGarden(){
   });
   if(changed) save();
 }
-function palmSVG(x,y,stage,scale,delay,s){
-  const h=[12,38,56,74][stage];
-  let g='<g class="palm" data-tree="'+s+'" transform="translate('+x+','+y+') scale('+scale+')" role="button" tabindex="0">';
-  g+='<ellipse cx="0" cy="2" rx="'+(9+stage*4)+'" ry="4" fill="rgba(30,60,40,.16)"/>';
+function palmHTML(stage){
+  const h=[26,70,104,132][stage];
+  let s='<svg viewBox="0 0 120 170" class="palm-svg" aria-hidden="true">';
+  s+='<ellipse cx="60" cy="161" rx="'+(14+stage*7)+'" ry="'+(5+stage)+'" fill="rgba(30,60,40,.18)"/>';
   if(stage===0){
-    g+='<path d="M0,0 q-9,-11 -17,-9" stroke="#4f8b52" stroke-width="4" fill="none" stroke-linecap="round"/>';
-    g+='<path d="M0,0 q9,-11 17,-9" stroke="#4f8b52" stroke-width="4" fill="none" stroke-linecap="round"/>';
-    g+='<path d="M0,0 L0,-7" stroke="#6b8f4e" stroke-width="3" stroke-linecap="round"/>';
+    s+='<path d="M60,160 q-14,-16 -26,-13" stroke="#4f8b52" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    s+='<path d="M60,160 q14,-16 26,-13" stroke="#5c9a5e" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    s+='<path d="M60,160 L60,146" stroke="#6b8f4e" stroke-width="6" stroke-linecap="round"/>';
   } else {
-    g+='<path d="M0,0 C -3,'+(-h*0.4)+' 3,'+(-h*0.72)+' 0,'+(-h)+'" stroke="#8a6a43" stroke-width="'+(3+stage*0.6)+'" fill="none" stroke-linecap="round"/>';
-    g+='<g class="fronds" style="animation-delay:'+delay+'s;transform-origin:0px '+(-h)+'px">';
-    const leaves=[[-30,-8],[-24,-24],[-10,-32],[10,-32],[24,-24],[30,-8]];
+    const top=160-h;
+    s+='<path d="M60,160 C '+(52-stage)+','+(160-h*0.45)+' '+(68+stage)+','+(160-h*0.75)+' 60,'+top+'" stroke="#8a6a43" stroke-width="'+(5+stage*1.2)+'" fill="none" stroke-linecap="round"/>';
+    s+='<g class="fronds">';
+    const leaves=[[-46,-6],[-38,-30],[-20,-44],[-4,-50],[14,-46],[34,-32],[44,-10]];
     for(let i=0;i<leaves.length;i++){
-      const lx=leaves[i][0], ly=leaves[i][1]-h;
-      g+='<path d="M0,'+(-h)+' Q '+(lx*0.55)+','+(ly-10)+' '+lx+','+ly+'" stroke="'+(i%2?'#2f6b43':'#3d7f4d')+'" stroke-width="'+(4+stage*0.4)+'" fill="none" stroke-linecap="round"/>';
+      const lx=leaves[i][0], ly=leaves[i][1];
+      s+='<path d="M60,'+top+' Q '+(60+lx*0.5)+','+(top+ly*0.55)+' '+(60+lx)+','+(top+ly)+'" stroke="'+(i%2?'#2f6b43':'#3d7f4d')+'" stroke-width="'+(6+stage*0.6)+'" fill="none" stroke-linecap="round"/>';
     }
-    if(stage>=2){ g+='<circle cx="0" cy="'+(-h-2)+'" r="3" fill="#c9a24b"/>'; }
-    if(stage===3){
-      g+='<circle cx="7" cy="'+(-h+6)+'" r="3.2" fill="#d8a13c"/><circle cx="-8" cy="'+(-h+4)+'" r="3" fill="#c98a2e"/><circle cx="2" cy="'+(-h+10)+'" r="2.8" fill="#e0b256"/>';
-    }
-    g+='</g>';
+    if(stage>=2) s+='<circle cx="60" cy="'+(top-4)+'" r="4" fill="#c9a24b"/>';
+    if(stage===3) s+='<circle cx="70" cy="'+(top+8)+'" r="4.2" fill="#d8a13c"/><circle cx="50" cy="'+(top+6)+'" r="4" fill="#c98a2e"/><circle cx="61" cy="'+(top+13)+'" r="3.6" fill="#e0b256"/>';
+    s+='</g>';
   }
-  g+='</g>';
-  return g;
+  s+='</svg>';
+  return s;
 }
 function gardenDate(iso){
   if(!iso) return "";
@@ -803,89 +802,109 @@ function gardenCard(s){
 function renderGarden(){
   syncGarden();
   const trees=ORDER.filter(function(s){ return surahLearnedCount(s)>0; });
-  const n=trees.length, done=doneSurahs().length;
-  const gardenName=(st.settings&&st.settings.name)||"Samir";
+  const n=trees.length;
+  const name=(st.settings&&st.settings.name)||"Samir";
+  const worldW=Math.max(980, 260+trees.length*160);
+  const hour=new Date().getHours();
+  const night=(hour<6||hour>=19);
+
   if(!n){
-    view.innerHTML=`<div class="card"><div class="eyebrow">Le jardin de ${esc(gardenName)}</div><h2>Il attend sa première graine</h2>
-      <p class="meta">Chaque sourate commencée y plante un palmier, qui grandit à chaque verset validé. Validez un premier verset, et il apparaîtra ici.</p></div>`;
-    bind(); return;
+    view.innerHTML='<div class="card"><div class="eyebrow">Le jardin de '+esc(name)+'</div><h2>Il attend sa première graine</h2>'+
+      '<p class="meta">Chaque sourate commencée y plante un palmier, le long du sentier. Validez un premier verset : un chemin apparaîtra ici.</p></div>';
+    return bind();
   }
-  const perRow = n<=6 ? n : (n<=10 ? Math.ceil(n/2) : Math.ceil(n/3));
-  const rows = Math.ceil(n/perRow);
-  let plants="", extras="";
-  for(let i=0;i<n;i++){
-    const s=trees[i];
-    const t=BY_NUM[s], lc=surahLearnedCount(s), r=lc/t.verses.length;
+
+  const step=trees.length>1 ? Math.max(120,(worldW-260)/(trees.length-1)) : 0;
+  let plants="";
+  for(let i=0;i<trees.length;i++){
+    const s=trees[i], t=BY_NUM[s], lc=surahLearnedCount(s), r=lc/t.verses.length;
     const stage = r<0.25?0 : r<0.6?1 : r<1?2 : 3;
-    const row=Math.floor(i/perRow), col=i%perRow;
-    const inRow=Math.min(perRow, n-row*perRow);
-    const x=360*(col+0.5)/inRow + (row%2?10:-10);
-    const y=332-row*38;
-    const scale=(0.92-row*0.10)*(n>16?0.86:1);
-    plants+=palmSVG(x,y,stage,scale,(i%6)*0.7,s);
+    const x = 110 + i*step;
+    const y = 26 + Math.round(14*Math.sin(i*1.1)) + (i%2?0:8);
+    const sc = 0.9 + (stage===3?0.18:0) - (i%3)*0.03;
+    plants+='<div class="tree" data-tree="'+s+'" style="left:'+Math.round(x)+'px;bottom:'+y+'px;transform:scale('+sc.toFixed(2)+')">'+
+      '<span class="tree-tag">'+s+'</span>'+palmHTML(stage)+'</div>';
   }
-  if(n>=3){
-    for(let f=0;f<Math.min(n,10);f++){
-      const fx=40+((f*67)%290), fy=336+((f*13)%18);
-      extras+='<circle cx="'+fx+'" cy="'+fy+'" r="2.4" fill="'+(f%3===0?"#e8b84b":f%3===1?"#d97a6c":"#f2f0e6")+'"/>';
-    }
+
+  // décor qui s'étoffe avec la progression
+  let decor="";
+  if(n>=3) decor+='<div class="pond" style="left:'+Math.round(worldW*0.58)+'px"></div>';
+  if(n>=5){
+    for(let k=0;k<3;k++){ decor+='<div class="lantern" style="left:'+Math.round(180+k*Math.max(220,worldW*0.18))+'px;bottom:'+(120+(k%2)*22)+'px"></div>'; }
   }
   if(n>=8){
-    extras+='<g class="birds"><path d="M60,70 q6,-6 12,0" stroke="#4a5c53" stroke-width="1.6" fill="none"/><path d="M84,60 q5,-5 10,0" stroke="#4a5c53" stroke-width="1.4" fill="none"/></g>';
+    decor+='<div class="kiosk" style="left:'+Math.round(worldW*0.16)+'px">'+
+      '<svg viewBox="0 0 140 120"><path d="M10,60 L70,18 L130,60 Z" fill="#2f6b43"/><rect x="22" y="60" width="96" height="52" fill="#8a6a43"/><rect x="34" y="72" width="26" height="40" fill="#f7efe0"/><rect x="80" y="72" width="26" height="40" fill="#f7efe0"/><path d="M8,60 L132,60" stroke="#c9a24b" stroke-width="4"/></svg></div>';
   }
-  const scene=`<div class="garden-scene">
-    <svg viewBox="0 0 360 380" preserveAspectRatio="xMidYMax slice" aria-label="Jardin des sourates apprises">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#cfe6f3"/><stop offset="55%" stop-color="#f3e6cf"/><stop offset="100%" stop-color="#f7efe0"/>
-        </linearGradient>
-        <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e8d5a8"/><stop offset="100%" stop-color="#d9c193"/>
-        </linearGradient>
-      </defs>
-      <rect width="360" height="380" fill="url(#sky)"/>
-      <circle class="sun" cx="300" cy="66" r="22" fill="#f0c060"/>
-      <path d="M0,300 Q90,268 180,296 T360,290 L360,380 L0,380 Z" fill="url(#sand)"/>
-      <path d="M0,330 Q120,312 240,332 T360,326 L360,380 L0,380 Z" fill="#cdb184" opacity=".55"/>
-      ${extras}
-      ${plants}
-    </svg>
-    <div class="garden-badge">${n} palmier${n>1?"s":""} · ${totalLearned()} versets</div>
-  </div>`;
-  view.innerHTML=`<div class="card"><div class="eyebrow">Le jardin de ${esc(gardenName)}</div><h2>${n} palmier${n>1?"s":""} planté${n>1?"s":""}</h2>
-    <p class="meta">${done} sourate${done>1?"s":""} complète${done>1?"s":""} · ${totalLearned()} versets appris sur ${TOTAL_VERSES}. Touchez un arbre pour le détail.</p>
-    <div class="progress"><i style="width:${Math.round(totalLearned()/TOTAL_VERSES*100)}%"></i></div></div>
-    ${scene}
-    ${gardenSel?gardenCard(gardenSel):`<div class="card"><p class="meta">Touchez un palmier pour voir sa sourate, sa progression et l'écouter.</p></div>`}
-    <div class="card garden-quote"><p class="meta">« Celui qui plante un arbre et dont un oiseau, un homme ou un animal mange, cela lui est compté comme une aumône. » <span class="ref">Boukhârî, 2320</span></p></div>`;
-  view.querySelectorAll(".palm").forEach(function(g){
-    g.addEventListener("click",function(){ gardenSel=Number(g.dataset.tree); renderGarden(); });
-  });
+  if(n>=12) decor+='<div class="fountain" style="left:'+Math.round(worldW*0.78)+'px"></div>';
+
+  let grass="";
+  for(let g=0; g<Math.round(worldW/26); g++){
+    const gx=12+g*26+((g*37)%11), gh=8+((g*13)%10);
+    grass+='<span class="tuft" style="left:'+gx+'px;height:'+gh+'px"></span>';
+  }
+  let flowers="";
+  if(n>=2){
+    for(let f=0; f<Math.min(24, n*3); f++){
+      const fx=30+((f*97)%(worldW-60)), fy=18+((f*29)%70);
+      flowers+='<span class="flower" style="left:'+fx+'px;bottom:'+fy+'px;background:'+(f%3===0?"#e8b84b":f%3===1?"#d97a6c":"#f2f0e6")+'"></span>';
+    }
+  }
+  let stars="";
+  if(night){ for(let s2=0;s2<50;s2++){ stars+='<span class="star" style="left:'+((s2*89)%worldW)+'px;top:'+((s2*53)%150)+'px"></span>'; } }
+
+  const scene='<div class="world-wrap">'+
+    '<div class="world'+(night?' night':'')+'" id="world">'+
+      '<div class="sky"></div>'+
+      (night?'<div class="moon"></div>':'<div class="sun"></div>')+ stars +
+      '<div class="dunes par" data-speed="0.55"><svg viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="M0,150 Q200,110 420,140 T860,132 T1200,150 L1200,220 L0,220 Z" fill="#e2cda1"/><path d="M0,180 Q260,150 520,176 T1000,170 T1200,182 L1200,220 L0,220 Z" fill="#d3b98a" opacity=".8"/></svg></div>'+
+      '<div class="ground"></div>'+
+      '<div class="path par" data-speed="0.85"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0,70 C200,30 400,80 600,50 C800,20 1000,70 1200,44 L1200,90 L0,90 Z" fill="#e9d9b4"/></svg></div>'+
+      decor + plants + grass + flowers +
+    '</div>'+
+    '<div class="world-actions"><button class="walk" data-walk="-1" aria-label="Marcher à gauche">‹</button><button class="walk" data-walk="1" aria-label="Marcher à droite">›</button></div>'+
+    '<div class="world-hint">Glissez le doigt pour vous promener dans le jardin</div>'+
+  '</div>';
+
+  view.innerHTML='<div class="card"><div class="eyebrow">Le jardin de '+esc(name)+'</div><h2>'+n+' palmier'+(n>1?"s":"")+' le long du sentier</h2>'+
+    '<p class="meta">'+doneSurahs().length+' sourate'+(doneSurahs().length>1?"s":"")+' complète'+(doneSurahs().length>1?"s":"")+' · '+totalLearned()+' versets appris sur '+TOTAL_VERSES+'. Glissez pour vous balader, touchez un palmier.</p>'+
+    '<div class="progress"><i style="width:'+Math.round(totalLearned()/TOTAL_VERSES*100)+'%"></i></div></div>'+
+    scene +
+    (gardenSel?gardenCard(gardenSel):'<div class="card"><p class="meta">Touchez un palmier pour voir sa sourate, sa progression et l\'écouter.</p></div>')+
+    '<div class="card garden-quote"><p class="meta">« Celui qui plante un arbre et dont un oiseau, un homme ou un animal mange, cela lui est compté comme une aumône. » <span class="ref">Boukhârî, 2320</span></p></div>';
+
+  const w=document.getElementById("world");
+  if(w){
+    w.querySelectorAll("[data-tree]").forEach(function(el){
+      el.addEventListener("click",function(ev){
+        ev.stopPropagation();
+        gardenSel=Number(el.getAttribute("data-tree"));
+        renderGarden();
+        const info=view.querySelector(".garden-info");
+        if(info && info.scrollIntoView) info.scrollIntoView({behavior:"smooth",block:"center"});
+      });
+    });
+    let raf=null;
+    w.addEventListener("scroll",function(){
+      if(raf) return;
+      raf=requestAnimationFrame(function(){
+        raf=null;
+        const x=w.scrollLeft;
+        w.querySelectorAll(".par").forEach(function(el){
+          const sp=parseFloat(el.getAttribute("data-speed"))||0.7;
+          el.style.transform="translateX("+(x*(1-sp)).toFixed(1)+"px)";
+        });
+      });
+    });
+    view.querySelectorAll("[data-walk]").forEach(function(b){
+      b.onclick=function(){
+        const dir=Number(b.getAttribute("data-walk"));
+        if(w.scrollBy) w.scrollBy({left:dir*Math.round(w.clientWidth*0.8),behavior:"smooth"});
+        else w.scrollLeft+=dir*300;
+      };
+    });
+  }
   bind();
 }
-/* ---------- question du prénom ---------- */
-const nameModal=document.getElementById("nameModal");
-function showNameModal(){
-  if(!nameModal) return;
-  nameModal.hidden=false;
-  const i=document.getElementById("nameFirst");
-  if(i){ i.value=(st.settings.name&&st.settings.name!=="Samir")?st.settings.name:""; setTimeout(function(){ try{ i.focus(); }catch(e){} },250); }
-}
-function validateName(){
-  const i=document.getElementById("nameFirst");
-  const v=((i&&i.value)||"").trim();
-  if(v) st.settings.name=v;
-  st.settings.nameAsked=true; save();
-  if(nameModal) nameModal.hidden=true;
-  render();
-  if(v) toast("Bienvenue "+v+" 🌿");
-}
-(function(){
-  const ok=document.getElementById("nameOk"); if(ok) ok.onclick=validateName;
-  const inp=document.getElementById("nameFirst");
-  if(inp) inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); validateName(); } });
-})();
-if(!st.settings.nameAsked){ setTimeout(showNameModal,400); }
-else { setTimeout(function(){ toast("Ravi de te revoir, "+((st.settings&&st.settings.name)||"")+" 🌿"); },700); }
 
 })();
