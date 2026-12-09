@@ -5,6 +5,34 @@ const DATA = window.QURAN_DATA || {surahs:[]};
 const BY_NUM = {}; DATA.surahs.forEach(s=>BY_NUM[s.n]=s);
 const BASE_ORDER = [1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114];
 let ORDER = BASE_ORDER.filter(n=>BY_NUM[n]);
+
+function qiraaLabel(v){
+  const noms={hafs:"Hafs 'an 'Âsim", warsh:"Warsh 'an Nâfi'", qalun:"Qâlûn 'an Nâfi'"};
+  return noms[v] || v;
+}
+function updateQiraaNote(){
+  const note=document.getElementById("qiraaNote"); if(!note) return;
+  const q=st.settings.qiraaAttendue||st.settings.qiraa||"hafs";
+  if(q!=="hafs"){
+    note.className="qiraa-note warn";
+    note.textContent="Cette région lit en "+qiraaLabel(q)+". Le texte et l'audio de cette lecture ne sont pas encore intégrés : l'application continue en Hafs jusqu'à leur ajout.";
+  } else {
+    note.className="qiraa-note";
+    note.textContent="Lecture Hafs 'an 'Âsim, disponible en texte et en audio.";
+  }
+}
+function appliqueRegion(id){
+  const r=REGIONS.filter(function(x){return x[0]===id;})[0]; if(!r) return;
+  st.settings.region=r[0];
+  st.settings.qiraa=r[2]==="QALUN" ? "hafs" : r[2];
+  if(r[2]==="QALUN") st.settings.qiraaAttendue="qalun";
+  else st.settings.qiraaAttendue=r[2];
+  const qr=document.querySelectorAll('input[name="qiraa"]');
+  for(let i=0;i<qr.length;i++){ qr[i].checked=(qr[i].value===st.settings.qiraa); }
+  updateQiraaNote();
+  save();
+}
+
 function orderList(){
   const mode=(st && st.settings && st.settings.order) || "moushaf";
   if(mode==="moushaf") return BASE_ORDER.filter(n=>BY_NUM[n]);
@@ -19,6 +47,19 @@ const RECITERS = [
   ["Husary_128kbps","Mahmoud Khalil Al-Husary"],
   ["Minshawy_Murattal_128kbps","Mohamed Siddiq Al-Minshawi"],
   ["Abdul_Basit_Murattal_192kbps","Abdul Basit Abdus-Samad"]
+];
+const REGIONS = [
+  ["ma", "Maroc", "warsh"],
+  ["dz", "Algérie, Tunisie, Mauritanie", "warsh"],
+  ["afrique-ouest", "Afrique de l'Ouest (Sénégal, Mali, Nigeria…)", "warsh"],
+  ["ly", "Libye", "QALUN"],
+  ["eg", "Égypte, Soudan", "hafs"],
+  ["golfe", "Arabie, Golfe, Yémen", "hafs"],
+  ["levant", "Syrie, Liban, Jordanie, Palestine", "hafs"],
+  ["irak", "Irak", "hafs"],
+  ["turquie", "Turquie, Asie centrale", "hafs"],
+  ["asie", "Asie du Sud (Pakistan, Inde, Bangladesh)", "hafs"],
+  ["europe", "Europe, Amérique, reste du monde", "hafs"]
 ];
 
 /* ---------- état ---------- */
@@ -619,6 +660,12 @@ function openSettings(){
   const ordSel=document.getElementById("orderSel"); if(ordSel) ordSel.value=st.settings.order||"moushaf";
   const qr=document.querySelectorAll('input[name="qiraa"]');
   for(let i=0;i<qr.length;i++){ qr[i].checked = (qr[i].value===(st.settings.qiraa||"hafs")); }
+  const regSel=document.getElementById("regionSel");
+  if(regSel){
+    regSel.innerHTML=REGIONS.map(function(r){ return '<option value="'+r[0]+'">'+r[1]+'</option>'; }).join("");
+    regSel.value=st.settings.region||"ma";
+  }
+  updateQiraaNote();
   const it=document.getElementById("infoToggle"); if(it) it.checked=st.settings.info!==false;
   sheet.classList.add("open"); backdrop.classList.add("open");
 }
@@ -628,6 +675,8 @@ document.getElementById("closeSettings").onclick=closeSettings;
 backdrop.onclick=closeSettings;
 document.getElementById("reciterSel").onchange=e=>{ st.settings.reciter=e.target.value; save(); };
 document.getElementById("paceSel").onchange=e=>{ st.settings.pace=e.target.value; save(); render(); };
+const regionSel=document.getElementById("regionSel");
+if(regionSel) regionSel.onchange=e=>{ appliqueRegion(e.target.value); };
 const qiraaInputs=document.querySelectorAll('input[name="qiraa"]');
 for(let i=0;i<qiraaInputs.length;i++){
   qiraaInputs[i].onchange=e=>{
