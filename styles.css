@@ -148,3 +148,19 @@ body.has-player{padding-bottom:196px}
   padding-bottom:calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 .sheet-head{position:sticky;top:0;background:var(--card);z-index:3;padding:6px 0 12px;
   margin:-6px 0 10px;border-bottom:1px solid var(--line)}
+
+
+/* jardin */
+.garden-scene{position:relative;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin:14px 0}
+.garden-scene svg{display:block;width:100%;height:auto}
+.garden-badge{position:absolute;left:12px;bottom:10px;background:rgba(255,253,248,.86);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:600;color:var(--green)}
+.palm{cursor:pointer;transition:transform .2s}
+.palm:active{transform:translateY(-2px)}
+.fronds{animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+.sun{animation:sunGlow 6s ease-in-out infinite}
+@keyframes sunGlow{0%,100%{opacity:.9}50%{opacity:1}}
+.garden-info h2 .ar-name{font-family:'Amiri Quran',serif;font-size:18px;color:var(--muted);font-weight:500}
+.garden-quote p{font-style:italic}
+.garden-quote .ref{color:var(--muted);font-style:normal;white-space:nowrap}
