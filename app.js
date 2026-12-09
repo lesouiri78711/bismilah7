@@ -804,7 +804,7 @@ function renderGarden(){
   const trees=ORDER.filter(function(s){ return surahLearnedCount(s)>0; });
   const n=trees.length;
   const name=(st.settings&&st.settings.name)||"Samir";
-  const worldW=Math.max(980, 260+trees.length*160);
+  const worldW=Math.max(1800, 620+trees.length*260);
   const hour=new Date().getHours();
   const night=(hour<6||hour>=19);
 
@@ -828,15 +828,15 @@ function renderGarden(){
 
   // décor qui s'étoffe avec la progression
   let decor="";
-  if(n>=3) decor+='<div class="pond" style="left:'+Math.round(worldW*0.58)+'px"></div>';
-  if(n>=5){
+  if(n>=2) decor+='<div class="pond" style="left:'+Math.round(worldW*0.58)+'px"></div>';
+  if(n>=3){
     for(let k=0;k<3;k++){ decor+='<div class="lantern" style="left:'+Math.round(180+k*Math.max(220,worldW*0.18))+'px;bottom:'+(120+(k%2)*22)+'px"></div>'; }
   }
-  if(n>=8){
+  if(n>=6){
     decor+='<div class="kiosk" style="left:'+Math.round(worldW*0.16)+'px">'+
       '<svg viewBox="0 0 140 120"><path d="M10,60 L70,18 L130,60 Z" fill="#2f6b43"/><rect x="22" y="60" width="96" height="52" fill="#8a6a43"/><rect x="34" y="72" width="26" height="40" fill="#f7efe0"/><rect x="80" y="72" width="26" height="40" fill="#f7efe0"/><path d="M8,60 L132,60" stroke="#c9a24b" stroke-width="4"/></svg></div>';
   }
-  if(n>=12) decor+='<div class="fountain" style="left:'+Math.round(worldW*0.78)+'px"></div>';
+  if(n>=10) decor+='<div class="fountain" style="left:'+Math.round(worldW*0.78)+'px"></div>';
 
   let grass="";
   for(let g=0; g<Math.round(worldW/26); g++){
@@ -896,6 +896,16 @@ function renderGarden(){
         });
       });
     });
+    let down=false,startX=0,startScroll=0;
+    w.addEventListener("pointerdown",function(e){
+      if(e.pointerType!=="mouse") return;
+      down=true; startX=e.clientX; startScroll=w.scrollLeft; w.classList.add("grabbing");
+    });
+    window.onpointermove=function(e){
+      if(!down) return;
+      w.scrollLeft=startScroll-(e.clientX-startX);
+    };
+    window.onpointerup=function(){ down=false; w.classList.remove("grabbing"); };
     view.querySelectorAll("[data-walk]").forEach(function(b){
       b.onclick=function(){
         const dir=Number(b.getAttribute("data-walk"));
