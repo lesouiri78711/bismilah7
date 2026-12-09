@@ -3,8 +3,14 @@
 "use strict";
 const DATA = window.QURAN_DATA || {surahs:[]};
 const BY_NUM = {}; DATA.surahs.forEach(s=>BY_NUM[s.n]=s);
-const ORDER = [1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]
-  .filter(n=>BY_NUM[n]);
+const BASE_ORDER = [1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114];
+let ORDER = BASE_ORDER.filter(n=>BY_NUM[n]);
+function orderList(){
+  const mode=(st && st.settings && st.settings.order) || "court";
+  if(mode==="moushaf") return BASE_ORDER.filter(n=>BY_NUM[n]);
+  const queue=BASE_ORDER.filter(n=>n!==1).reverse();
+  return [1].concat(queue).filter(n=>BY_NUM[n]);
+}
 const TOTAL_VERSES = DATA.surahs.reduce((a,s)=>a+s.verses.length,0);
 const TOTAL_QURAN = 6236;
 const KEY = "quran_memo_v1";
@@ -27,10 +33,12 @@ function load(){
   }
   st.settings=st.settings||{reciter:RECITERS[0][0],pace:"auto"};
   if(st.settings.info===undefined) st.settings.info=true;
+  if(st.settings.order===undefined) st.settings.order="court";
   if(!ORDER.includes(st.activeSurah)) st.activeSurah=ORDER[0];
   return st;
 }
 let st=load();
+ORDER = orderList();
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
 
 /* ---------- utilitaires ---------- */
@@ -608,6 +616,9 @@ function openSettings(){
   const sel=document.getElementById("reciterSel");
   sel.innerHTML=RECITERS.map(r=>`<option value="${r[0]}" ${r[0]===st.settings.reciter?"selected":""}>${r[1]}</option>`).join("");
   document.getElementById("paceSel").value=st.settings.pace;
+  const ordSel=document.getElementById("orderSel"); if(ordSel) ordSel.value=st.settings.order||"court";
+  const qr=document.querySelectorAll('input[name="qiraa"]');
+  for(let i=0;i<qr.length;i++){ qr[i].checked = (qr[i].value===(st.settings.qiraa||"hafs")); }
   const it=document.getElementById("infoToggle"); if(it) it.checked=st.settings.info!==false;
   sheet.classList.add("open"); backdrop.classList.add("open");
 }
@@ -617,6 +628,21 @@ document.getElementById("closeSettings").onclick=closeSettings;
 backdrop.onclick=closeSettings;
 document.getElementById("reciterSel").onchange=e=>{ st.settings.reciter=e.target.value; save(); };
 document.getElementById("paceSel").onchange=e=>{ st.settings.pace=e.target.value; save(); render(); };
+const qiraaInputs=document.querySelectorAll('input[name="qiraa"]');
+for(let i=0;i<qiraaInputs.length;i++){
+  qiraaInputs[i].onchange=e=>{
+    if(e.target.value!=="hafs"){ alert("Le texte et l'audio de cette lecture ne sont pas encore intégrés : l'application reste en Hafs 'an 'Âsim."); e.target.checked=false; return; }
+    st.settings.qiraa=e.target.value; save();
+  };
+}
+const orderSel=document.getElementById("orderSel");
+if(orderSel) orderSel.onchange=e=>{
+  st.settings.order=e.target.value;
+  ORDER=orderList();
+  const first=ORDER.find(s=>!surahDone(s));
+  if(first) st.activeSurah=first;
+  save(); render();
+};
 const infoToggle=document.getElementById("infoToggle");
 if(infoToggle) infoToggle.onchange=e=>{ st.settings.info=e.target.checked; save(); render(); };
 document.getElementById("exportBtn").onclick=()=>{
