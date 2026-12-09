@@ -126,3 +126,12 @@ body.has-player{padding-bottom:158px}
 body{padding-bottom:132px}
 body.has-player{padding-bottom:196px}
 .player-bar{bottom:126px}
+
+/* choix de la lecture */
+.qiraa-block{margin:10px 0 4px;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px}
+.qiraa-title{font-size:13px;font-weight:600;margin-bottom:6px;opacity:.9}
+.qiraa-row{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13px;line-height:1.35;cursor:pointer}
+.qiraa-row+.qiraa-row{border-top:1px solid rgba(255,255,255,.06)}
+.qiraa-row input{margin-top:2px;flex:0 0 auto}
+.qiraa-row small{opacity:.6;font-size:11px}
+.qiraa-row input:disabled+span{opacity:.45}
