@@ -6,7 +6,7 @@ const BY_NUM = {}; DATA.surahs.forEach(s=>BY_NUM[s.n]=s);
 const BASE_ORDER = [1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114];
 let ORDER = BASE_ORDER.filter(n=>BY_NUM[n]);
 function orderList(){
-  const mode=(st && st.settings && st.settings.order) || "court";
+  const mode=(st && st.settings && st.settings.order) || "moushaf";
   if(mode==="moushaf") return BASE_ORDER.filter(n=>BY_NUM[n]);
   const queue=BASE_ORDER.filter(n=>n!==1).reverse();
   return [1].concat(queue).filter(n=>BY_NUM[n]);
@@ -33,7 +33,7 @@ function load(){
   }
   st.settings=st.settings||{reciter:RECITERS[0][0],pace:"auto"};
   if(st.settings.info===undefined) st.settings.info=true;
-  if(st.settings.order===undefined) st.settings.order="court";
+  if(!st.settings.order || st.settings.orderV!==2){ st.settings.order="moushaf"; st.settings.orderV=2; }
   if(!ORDER.includes(st.activeSurah)) st.activeSurah=ORDER[0];
   return st;
 }
@@ -616,7 +616,7 @@ function openSettings(){
   const sel=document.getElementById("reciterSel");
   sel.innerHTML=RECITERS.map(r=>`<option value="${r[0]}" ${r[0]===st.settings.reciter?"selected":""}>${r[1]}</option>`).join("");
   document.getElementById("paceSel").value=st.settings.pace;
-  const ordSel=document.getElementById("orderSel"); if(ordSel) ordSel.value=st.settings.order||"court";
+  const ordSel=document.getElementById("orderSel"); if(ordSel) ordSel.value=st.settings.order||"moushaf";
   const qr=document.querySelectorAll('input[name="qiraa"]');
   for(let i=0;i<qr.length;i++){ qr[i].checked = (qr[i].value===(st.settings.qiraa||"hafs")); }
   const it=document.getElementById("infoToggle"); if(it) it.checked=st.settings.info!==false;
