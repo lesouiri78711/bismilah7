@@ -235,6 +235,7 @@ function render(){
   if(currentView==="today") renderToday();
   else if(currentView==="surahs") detailSurah?renderSurahDetail(detailSurah):renderSurahs();
   else if(currentView==="review") renderReview();
+  else if(currentView==="garden") renderGarden();
   else renderStats();
   window.scrollTo({top:0});
 }
@@ -726,3 +727,121 @@ document.getElementById("reciteModal").hidden=true;
 render();
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 })();
+
+/* ---------- jardin des sourates apprises ---------- */
+let gardenSel=null;
+function syncGarden(){
+  if(!st.garden) st.garden={};
+  let changed=false;
+  ORDER.forEach(function(s){
+    if(surahLearnedCount(s)>0 && !st.garden[s]){ st.garden[s]={p:todayKey()}; changed=true; }
+  });
+  if(changed) save();
+}
+function palmSVG(x,y,stage,scale,delay,s){
+  const h=[12,38,56,74][stage];
+  let g='<g class="palm" data-tree="'+s+'" transform="translate('+x+','+y+') scale('+scale+')" role="button" tabindex="0">';
+  g+='<ellipse cx="0" cy="2" rx="'+(9+stage*4)+'" ry="4" fill="rgba(30,60,40,.16)"/>';
+  if(stage===0){
+    g+='<path d="M0,0 q-9,-11 -17,-9" stroke="#4f8b52" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    g+='<path d="M0,0 q9,-11 17,-9" stroke="#4f8b52" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    g+='<path d="M0,0 L0,-7" stroke="#6b8f4e" stroke-width="3" stroke-linecap="round"/>';
+  } else {
+    g+='<path d="M0,0 C -3,'+(-h*0.4)+' 3,'+(-h*0.72)+' 0,'+(-h)+'" stroke="#8a6a43" stroke-width="'+(3+stage*0.6)+'" fill="none" stroke-linecap="round"/>';
+    g+='<g class="fronds" style="animation-delay:'+delay+'s;transform-origin:0px '+(-h)+'px">';
+    const leaves=[[-30,-8],[-24,-24],[-10,-32],[10,-32],[24,-24],[30,-8]];
+    for(let i=0;i<leaves.length;i++){
+      const lx=leaves[i][0], ly=leaves[i][1]-h;
+      g+='<path d="M0,'+(-h)+' Q '+(lx*0.55)+','+(ly-10)+' '+lx+','+ly+'" stroke="'+(i%2?'#2f6b43':'#3d7f4d')+'" stroke-width="'+(4+stage*0.4)+'" fill="none" stroke-linecap="round"/>';
+    }
+    if(stage>=2){ g+='<circle cx="0" cy="'+(-h-2)+'" r="3" fill="#c9a24b"/>'; }
+    if(stage===3){
+      g+='<circle cx="7" cy="'+(-h+6)+'" r="3.2" fill="#d8a13c"/><circle cx="-8" cy="'+(-h+4)+'" r="3" fill="#c98a2e"/><circle cx="2" cy="'+(-h+10)+'" r="2.8" fill="#e0b256"/>';
+    }
+    g+='</g>';
+  }
+  g+='</g>';
+  return g;
+}
+function gardenDate(iso){
+  if(!iso) return "";
+  const p=iso.split("-"); return p.length===3 ? (p[2]+"/"+p[1]+"/"+p[0]) : iso;
+}
+function gardenCard(s){
+  const t=BY_NUM[s]; if(!t) return "";
+  const lc=surahLearnedCount(s), pct=Math.round(lc/t.verses.length*100);
+  const planted=st.garden&&st.garden[s]?st.garden[s].p:"";
+  const etat=pct===100?"Palmier complet, avec ses dattes":pct>=60?"Beau palmier":pct>=25?"Jeune palmier":"Jeune pousse";
+  return `<div class="card garden-info">
+    <div class="eyebrow">Sourate ${s} · ${etat}</div>
+    <h2>${esc(t.frName)} <span class="ar-name" dir="rtl">${esc(t.arName)}</span></h2>
+    <p class="meta">${lc} versets appris sur ${t.verses.length}${planted?" · planté le "+gardenDate(planted):""}</p>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn small" data-open-surah="${s}">Voir la sourate</button>
+      <button class="btn small ghost" data-surah-audio="${s}">🎧 Écouter</button>
+    </div>
+  </div>`;
+}
+function renderGarden(){
+  syncGarden();
+  const trees=ORDER.filter(function(s){ return surahLearnedCount(s)>0; });
+  const n=trees.length, done=doneSurahs().length;
+  if(!n){
+    view.innerHTML=`<div class="card"><div class="eyebrow">Mon jardin</div><h2>Le jardin attend sa première graine</h2>
+      <p class="meta">Chaque sourate commencée y plante un palmier, qui grandit à chaque verset validé. Validez un premier verset, et il apparaîtra ici.</p></div>`;
+    bind(); return;
+  }
+  const perRow = n<=6 ? n : (n<=10 ? Math.ceil(n/2) : Math.ceil(n/3));
+  const rows = Math.ceil(n/perRow);
+  let plants="", extras="";
+  for(let i=0;i<n;i++){
+    const s=trees[i];
+    const t=BY_NUM[s], lc=surahLearnedCount(s), r=lc/t.verses.length;
+    const stage = r<0.25?0 : r<0.6?1 : r<1?2 : 3;
+    const row=Math.floor(i/perRow), col=i%perRow;
+    const inRow=Math.min(perRow, n-row*perRow);
+    const x=360*(col+0.5)/inRow + (row%2?10:-10);
+    const y=332-row*38;
+    const scale=(0.92-row*0.10)*(n>16?0.86:1);
+    plants+=palmSVG(x,y,stage,scale,(i%6)*0.7,s);
+  }
+  if(n>=3){
+    for(let f=0;f<Math.min(n,10);f++){
+      const fx=40+((f*67)%290), fy=336+((f*13)%18);
+      extras+='<circle cx="'+fx+'" cy="'+fy+'" r="2.4" fill="'+(f%3===0?"#e8b84b":f%3===1?"#d97a6c":"#f2f0e6")+'"/>';
+    }
+  }
+  if(n>=8){
+    extras+='<g class="birds"><path d="M60,70 q6,-6 12,0" stroke="#4a5c53" stroke-width="1.6" fill="none"/><path d="M84,60 q5,-5 10,0" stroke="#4a5c53" stroke-width="1.4" fill="none"/></g>';
+  }
+  const scene=`<div class="garden-scene">
+    <svg viewBox="0 0 360 380" preserveAspectRatio="xMidYMax slice" aria-label="Jardin des sourates apprises">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#cfe6f3"/><stop offset="55%" stop-color="#f3e6cf"/><stop offset="100%" stop-color="#f7efe0"/>
+        </linearGradient>
+        <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e8d5a8"/><stop offset="100%" stop-color="#d9c193"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="380" fill="url(#sky)"/>
+      <circle class="sun" cx="300" cy="66" r="22" fill="#f0c060"/>
+      <path d="M0,300 Q90,268 180,296 T360,290 L360,380 L0,380 Z" fill="url(#sand)"/>
+      <path d="M0,330 Q120,312 240,332 T360,326 L360,380 L0,380 Z" fill="#cdb184" opacity=".55"/>
+      ${extras}
+      ${plants}
+    </svg>
+    <div class="garden-badge">${n} palmier${n>1?"s":""} · ${totalLearned()} versets</div>
+  </div>`;
+  view.innerHTML=`<div class="card"><div class="eyebrow">Mon jardin</div><h2>${n} palmier${n>1?"s":""} planté${n>1?"s":""}</h2>
+    <p class="meta">${done} sourate${done>1?"s":""} complète${done>1?"s":""} · ${totalLearned()} versets appris sur ${TOTAL_VERSES}. Touchez un arbre pour le détail.</p>
+    <div class="progress"><i style="width:${Math.round(totalLearned()/TOTAL_VERSES*100)}%"></i></div></div>
+    ${scene}
+    ${gardenSel?gardenCard(gardenSel):`<div class="card"><p class="meta">Touchez un palmier pour voir sa sourate, sa progression et l'écouter.</p></div>`}
+    <div class="card garden-quote"><p class="meta">« Celui qui plante un arbre et dont un oiseau, un homme ou un animal mange, cela lui est compté comme une aumône. » <span class="ref">Boukhârî, 2320</span></p></div>`;
+  view.querySelectorAll(".palm").forEach(function(g){
+    g.addEventListener("click",function(){ gardenSel=Number(g.dataset.tree); renderGarden(); });
+  });
+  bind();
+}
