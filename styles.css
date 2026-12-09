@@ -135,3 +135,6 @@ body.has-player{padding-bottom:196px}
 .qiraa-row input{margin-top:2px;flex:0 0 auto}
 .qiraa-row small{opacity:.6;font-size:11px}
 .qiraa-row input:disabled+span{opacity:.45}
+
+.qiraa-city{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.62;margin:10px 0 2px;font-weight:600}
+.qiraa-city small{text-transform:none;letter-spacing:0;opacity:.8;font-weight:400}
