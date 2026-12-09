@@ -138,3 +138,6 @@ body.has-player{padding-bottom:196px}
 
 .qiraa-city{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.62;margin:10px 0 2px;font-weight:600}
 .qiraa-city small{text-transform:none;letter-spacing:0;opacity:.8;font-weight:400}
+
+.qiraa-note{font-size:11px;line-height:1.4;margin:8px 0 2px;opacity:.75}
+.qiraa-note.warn{opacity:1;color:#8a5a12}
