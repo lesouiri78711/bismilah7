@@ -668,10 +668,18 @@ function openSettings(){
   updateQiraaNote();
   const it=document.getElementById("infoToggle"); if(it) it.checked=st.settings.info!==false;
   sheet.classList.add("open"); backdrop.classList.add("open");
+  try{ if(!history.state || !history.state.settingsOpen) history.pushState({settingsOpen:true},""); }catch(e){}
 }
-function closeSettings(){ sheet.classList.remove("open"); backdrop.classList.remove("open"); }
+function closeSettings(){
+  sheet.classList.remove("open"); backdrop.classList.remove("open");
+  try{ if(history.state && history.state.settingsOpen){ history.back(); } }catch(e){}
+  sheet.scrollTop=0;
+}
+function closeSettingsSoft(){ sheet.classList.remove("open"); backdrop.classList.remove("open"); sheet.scrollTop=0; }
+window.addEventListener("popstate",function(){ if(sheet.classList.contains("open")) closeSettingsSoft(); });
 document.getElementById("streakBtn").onclick=openSettings;
 document.getElementById("closeSettings").onclick=closeSettings;
+var cs2=document.getElementById("closeSettings2"); if(cs2) cs2.onclick=closeSettings;
 backdrop.onclick=closeSettings;
 document.getElementById("reciterSel").onchange=e=>{ st.settings.reciter=e.target.value; save(); };
 document.getElementById("paceSel").onchange=e=>{ st.settings.pace=e.target.value; save(); render(); };
