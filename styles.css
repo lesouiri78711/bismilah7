@@ -171,18 +171,19 @@ body.has-player{padding-bottom:196px}
 
 
 /* jardin traversable */
-.world-wrap{position:relative;margin:14px 0;border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
-.world{position:relative;height:430px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none}
+.world-wrap{position:relative;margin:14px 0;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:#cfe6f3}
+.world{position:relative;z-index:2;height:430px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none}
+.stage{position:relative;height:430px}
 .world::-webkit-scrollbar{display:none}
 .sky{position:absolute;inset:0;background:linear-gradient(#cfe6f3,#f6ead1 60%,#f3e3c4)}
-.world.night .sky{background:linear-gradient(#0e2438,#1d3b4f 60%,#2b4a55)}
+.world-wrap.night .sky{background:linear-gradient(#0e2438,#1d3b4f 60%,#2b4a55)}
 .sun{position:absolute;right:36px;top:26px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#ffe9a8,#f0c060);box-shadow:0 0 40px rgba(240,192,96,.55)}
 .moon{position:absolute;right:44px;top:30px;width:44px;height:44px;border-radius:50%;background:#f4f1e2;box-shadow:0 0 26px rgba(244,241,226,.5)}
 .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.8}
-.dunes{position:absolute;left:0;right:0;bottom:120px;height:220px;will-change:transform}
+.dunes{position:absolute;left:-160px;right:-160px;bottom:120px;height:220px;will-change:transform}
 .dunes svg{width:100%;height:100%;display:block}
 .ground{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(#cbb182,#b99f6f)}
-.path{position:absolute;left:0;right:0;bottom:0;height:92px;will-change:transform}
+.path{position:absolute;left:-120px;right:-120px;bottom:0;height:92px;will-change:transform}
 .path svg{width:100%;height:100%;display:block}
 .tree{position:absolute;width:120px;height:170px;margin-left:-60px;cursor:pointer;transform-origin:bottom center;transition:transform .2s}
 .tree:active{transform:scale(.96) translateY(-2px)}
@@ -197,9 +198,9 @@ body.has-player{padding-bottom:196px}
 .kiosk{position:absolute;bottom:24px;width:140px;height:120px}
 .kiosk svg{width:100%;height:100%}
 .fountain{position:absolute;bottom:30px;width:70px;height:28px;margin-left:-35px;border-radius:50%;background:radial-gradient(#bfe3ea,#7fb6c4);box-shadow:0 0 0 6px rgba(255,255,255,.25)}
-.world-actions{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none}
+.world-actions{position:absolute;z-index:3;left:0;right:0;bottom:8px;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none}
 .walk{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,253,248,.9);color:#0f3d2e;font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(15,61,46,.18)}
-.world-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:10px;font-weight:600;color:#3f5548;background:rgba(255,253,248,.8);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.world-hint{position:absolute;z-index:3;left:50%;top:10px;transform:translateX(-50%);font-size:10px;font-weight:600;color:#3f5548;background:rgba(255,253,248,.8);padding:4px 10px;border-radius:999px;white-space:nowrap}
 
 .world{cursor:grab}
 .world.grabbing{cursor:grabbing}
