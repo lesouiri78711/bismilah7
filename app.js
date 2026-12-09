@@ -446,8 +446,7 @@ function openRecite(key,mode){
     <div class="row" style="margin-top:10px">
       <button class="btn small ghost" id="recSkip" style="width:100%">✅ Je la connais déjà, passer</button>
     </div>
-    <p class="hint" style="margin-top:10px;text-align:center">L'enregistrement est facultatif : si le micro ne répond pas, récitez à voix haute puis touchez Valider.
-    </div>`;
+    <p class="hint" style="margin-top:10px;text-align:center">L'enregistrement est facultatif : si le micro ne répond pas, récitez à voix haute puis touchez Valider.</p>`;
   modal.hidden=false;
   document.getElementById("recBtn").onclick=toggleRecord;
   document.getElementById("recCancel").onclick=closeModal;
@@ -469,8 +468,15 @@ function toggleRecord(){
   startRecording();
 }
 async function startRecording(){
+  const btn=document.getElementById("recBtn"), stEl=document.getElementById("recStatus"), tmEl=document.getElementById("recTimer");
+  if(btn){ btn.classList.add("recording"); btn.textContent="⏹"; }
+  if(stEl) stEl.textContent="Demande d'accès au micro…";
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("unsupported");
+    const stream=await Promise.race([
+      navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}),
+      new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("timeout")); },9000); })
+    ]);
     chunks=[]; mediaRecorder=new MediaRecorder(stream);
     mediaRecorder.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
     mediaRecorder.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); onRecStopped(); };
@@ -486,7 +492,10 @@ async function startRecording(){
     },250);
     startRecognition();
   }catch(err){
-    document.getElementById("recStatus").textContent="Micro refusé ou indisponible. Vous pouvez réciter à voix haute puis valider.";
+    if(btn){ btn.classList.remove("recording"); btn.textContent="🎙"; }
+    if(stEl) stEl.textContent = err && err.message==="timeout"
+      ? "Le micro ne répond pas. Vous pouvez réciter à voix haute puis toucher Valider."
+      : "Micro refusé ou indisponible. Vous pouvez réciter à voix haute puis toucher Valider.";
   }
 }
 function onRecStopped(){
@@ -875,6 +884,7 @@ function renderGarden(){
       const pal=trees.map(function(s){ const tt2=BY_NUM[s], lc2=surahLearnedCount(s), rr2=lc2/tt2.verses.length; return {surah:s, stage: rr2<0.25?0:rr2<0.6?1:rr2<1?2:3}; });
       g3dInst=window.Garden3D.mount(cv,{palms:pal,night:night});
       cv.addEventListener("palm",function(ev){ gardenSel=ev.detail; renderGarden(); });
+      cv.addEventListener("end",function(){ const p3=document.getElementById("g3dPause"); if(p3) p3.textContent="Reprendre"; });
       const pb=document.getElementById("g3dPause");
       if(pb) pb.onclick=function(){ const p2=g3dInst.toggle(); pb.textContent=p2?"Reprendre":"Pause"; };
       const bb=document.getElementById("g3dBack");
