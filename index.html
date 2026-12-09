@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=15">
 <script data-goatcounter="https://lesouiri78711.goatcounter.com/count"
         data-goatcounter-settings='{"path":"/coran","title":"Coran - memorisation","allow_local":false}'
         async src="https://gc.zgo.at/count.js"></script>
@@ -107,7 +107,17 @@
   </div>
 </div>
 
-<script src="data.js?v=10"></script>
-<script src="app.js?v=14"></script>
+<div class="modal" id="nameModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><h2>Bienvenue</h2></div>
+    <p class="meta">Comment vous appelez-vous ? Votre prénom donnera son nom à votre jardin.</p>
+    <input id="nameFirst" type="text" autocomplete="given-name" placeholder="Votre prénom"
+      style="display:block;width:100%;margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--line);font-family:inherit;font-size:16px;color:var(--ink);background:#fff">
+    <div class="row" style="margin-top:14px"><button class="btn gold" id="nameOk">Entrer dans mon jardin 🌿</button></div>
+  </div>
+</div>
+
+<script src="data.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
