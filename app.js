@@ -853,14 +853,16 @@ function renderGarden(){
   let stars="";
   if(night){ for(let s2=0;s2<50;s2++){ stars+='<span class="star" style="left:'+((s2*89)%worldW)+'px;top:'+((s2*53)%150)+'px"></span>'; } }
 
-  const scene='<div class="world-wrap">'+
-    '<div class="world'+(night?' night':'')+'" id="world">'+
-      '<div class="sky"></div>'+
-      (night?'<div class="moon"></div>':'<div class="sun"></div>')+ stars +
-      '<div class="dunes par" data-speed="0.55"><svg viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="M0,150 Q200,110 420,140 T860,132 T1200,150 L1200,220 L0,220 Z" fill="#e2cda1"/><path d="M0,180 Q260,150 520,176 T1000,170 T1200,182 L1200,220 L0,220 Z" fill="#d3b98a" opacity=".8"/></svg></div>'+
-      '<div class="ground"></div>'+
-      '<div class="path par" data-speed="0.85"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0,70 C200,30 400,80 600,50 C800,20 1000,70 1200,44 L1200,90 L0,90 Z" fill="#e9d9b4"/></svg></div>'+
-      decor + plants + grass + flowers +
+  const scene='<div class="world-wrap'+(night?' night':'')+'">'+
+    '<div class="sky"></div>'+
+    (night?'<div class="moon"></div>':'<div class="sun"></div>')+ stars +
+    '<div class="world" id="world">'+
+      '<div class="stage" style="width:'+worldW+'px">'+
+        '<div class="dunes par" data-speed="0.88"><svg viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="M0,150 Q200,110 420,140 T860,132 T1200,150 L1200,220 L0,220 Z" fill="#e2cda1"/><path d="M0,180 Q260,150 520,176 T1000,170 T1200,182 L1200,220 L0,220 Z" fill="#d3b98a" opacity=".8"/></svg></div>'+
+        '<div class="ground"></div>'+
+        '<div class="path par" data-speed="0.93"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0,70 C200,30 400,80 600,50 C800,20 1000,70 1200,44 L1200,90 L0,90 Z" fill="#e9d9b4"/></svg></div>'+
+        decor + plants + grass + flowers +
+      '</div>'+
     '</div>'+
     '<div class="world-actions"><button class="walk" data-walk="-1" aria-label="Marcher à gauche">‹</button><button class="walk" data-walk="1" aria-label="Marcher à droite">›</button></div>'+
     '<div class="world-hint">Glissez le doigt pour vous promener dans le jardin</div>'+
@@ -892,7 +894,7 @@ function renderGarden(){
         const x=w.scrollLeft;
         w.querySelectorAll(".par").forEach(function(el){
           const sp=parseFloat(el.getAttribute("data-speed"))||0.7;
-          el.style.transform="translateX("+(x*(1-sp)).toFixed(1)+"px)";
+          el.style.transform="translateX("+Math.min(x*(1-sp),110).toFixed(1)+"px)";
         });
       });
     });
