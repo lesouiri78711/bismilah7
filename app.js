@@ -458,6 +458,16 @@ function openRecite(key,mode){
   document.getElementById("recValidate").onclick=validateRecitation;
   document.getElementById("recSkip").onclick=skipCurrent;
   document.getElementById("recCheck").onclick=checkPronunciation;
+  if(navigator.permissions && navigator.permissions.query){
+    navigator.permissions.query({name:"microphone"}).then(function(p){
+      if(p.state==="denied"){
+        const st2=document.getElementById("recStatus");
+        if(st2) st2.textContent="Micro non autorisé sur ce téléphone. Touchez « Autoriser le micro » ci-dessous pour l'activer, ou récitez à voix haute puis validez.";
+        const hp2=document.getElementById("recHelp");
+        if(hp2) hp2.classList.add("pulse");
+      }
+    }).catch(function(){});
+  }
   document.getElementById("recHelp").onclick=function(){
     alert("Pour autoriser le micro :\n\niPhone : Réglages → Safari → Microphone → Autoriser, puis rouvrez cette page. Ou dans Safari, touchez « aA » à gauche de l'adresse → Réglages du site → Microphone → Autoriser.\n\nAndroid : Chrome → icône cadenas à gauche de l'adresse → Autorisations → Microphone → Autoriser.\n\nSans micro, vous pouvez réciter à voix haute puis toucher Valider.");
   };
