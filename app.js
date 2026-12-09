@@ -875,6 +875,7 @@ function validateName(){
   const inp=document.getElementById("nameFirst");
   if(inp) inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); validateName(); } });
 })();
-if(!st.settings.nameAsked) setTimeout(showNameModal,400);
+if(!st.settings.nameAsked){ setTimeout(showNameModal,400); }
+else { setTimeout(function(){ toast("Ravi de te revoir, "+((st.settings&&st.settings.name)||"")+" 🌿"); },700); }
 
 })();
