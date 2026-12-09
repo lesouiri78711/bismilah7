@@ -75,6 +75,7 @@ function load(){
   st.settings=st.settings||{reciter:RECITERS[0][0],pace:"auto"};
   if(st.settings.info===undefined) st.settings.info=true;
   if(!st.settings.name) st.settings.name="Samir";
+  if(st.settings.nameAsked===undefined) st.settings.nameAsked=false;
   if(!st.settings.order || st.settings.orderV!==3){ st.settings.order="nass"; st.settings.orderV=3; }
   if(!ORDER.includes(st.activeSurah)) st.activeSurah=ORDER[0];
   return st;
@@ -271,7 +272,10 @@ function renderToday(){
   const pct=Math.round(learnedHere/ses.verses.length*100);
   const verses=t.verses.filter(v=>ses.verses.includes(v.n));
   const paceLabel=st.settings.pace==="auto"?("rythme adapté · "+paceFor(ses.surah)+" versets aujourd'hui"):(paceFor(ses.surah)+" versets aujourd'hui");
+  const prenom=(st.settings&&st.settings.name)||"";
   view.innerHTML=`
+    <div class="card welcome"><div class="eyebrow">Bienvenue</div><h2>Bienvenue${prenom?", "+esc(prenom):""}</h2>
+      <p class="meta">Votre jardin vous attend : chaque sourate apprise y plantera un palmier.</p></div>
     <div class="card">
       <div class="eyebrow">Session du jour · ${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</div>
       <h2>${esc(t.frName)}</h2>
@@ -849,4 +853,28 @@ function renderGarden(){
   });
   bind();
 }
+/* ---------- question du prénom ---------- */
+const nameModal=document.getElementById("nameModal");
+function showNameModal(){
+  if(!nameModal) return;
+  nameModal.hidden=false;
+  const i=document.getElementById("nameFirst");
+  if(i){ i.value=(st.settings.name&&st.settings.name!=="Samir")?st.settings.name:""; setTimeout(function(){ try{ i.focus(); }catch(e){} },250); }
+}
+function validateName(){
+  const i=document.getElementById("nameFirst");
+  const v=((i&&i.value)||"").trim();
+  if(v) st.settings.name=v;
+  st.settings.nameAsked=true; save();
+  if(nameModal) nameModal.hidden=true;
+  render();
+  if(v) toast("Bienvenue "+v+" 🌿");
+}
+(function(){
+  const ok=document.getElementById("nameOk"); if(ok) ok.onclick=validateName;
+  const inp=document.getElementById("nameFirst");
+  if(inp) inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); validateName(); } });
+})();
+if(!st.settings.nameAsked) setTimeout(showNameModal,400);
+
 })();
