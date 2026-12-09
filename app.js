@@ -164,8 +164,9 @@ if(player){
   player.addEventListener("ended",()=>{ if(queue.length){ const q=queue.shift(); playVerse(q.s,q.v,q.label,true); } else { setAudioLabel(null,false); } });
 }
 function playQueue(items,label){
+  stopAll();
   queue=items.slice(1);
-  if(items.length) playVerse(items[0].s,items[0].v,label);
+  if(items.length) playVerse(items[0].s,items[0].v,label,true);
 }
 function stopAll(){ try{ player.pause(); }catch(e){} queue=[]; }
 function setAudioLabel(text,playing){
