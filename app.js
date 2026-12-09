@@ -34,7 +34,7 @@ function appliqueRegion(id){
 }
 
 function orderList(){
-  const mode=(st && st.settings && st.settings.order) || "moushaf";
+  const mode=(st && st.settings && st.settings.order) || "nass";
   if(mode==="moushaf") return BASE_ORDER.filter(n=>BY_NUM[n]);
   const queue=BASE_ORDER.filter(n=>n!==1).reverse();
   return [1].concat(queue).filter(n=>BY_NUM[n]);
@@ -74,7 +74,7 @@ function load(){
   }
   st.settings=st.settings||{reciter:RECITERS[0][0],pace:"auto"};
   if(st.settings.info===undefined) st.settings.info=true;
-  if(!st.settings.order || st.settings.orderV!==2){ st.settings.order="moushaf"; st.settings.orderV=2; }
+  if(!st.settings.order || st.settings.orderV!==3){ st.settings.order="nass"; st.settings.orderV=3; }
   if(!ORDER.includes(st.activeSurah)) st.activeSurah=ORDER[0];
   return st;
 }
@@ -657,7 +657,7 @@ function openSettings(){
   const sel=document.getElementById("reciterSel");
   sel.innerHTML=RECITERS.map(r=>`<option value="${r[0]}" ${r[0]===st.settings.reciter?"selected":""}>${r[1]}</option>`).join("");
   document.getElementById("paceSel").value=st.settings.pace;
-  const ordSel=document.getElementById("orderSel"); if(ordSel) ordSel.value=st.settings.order||"moushaf";
+  const ordSel=document.getElementById("orderSel"); if(ordSel) ordSel.value=st.settings.order||"nass";
   const qr=document.querySelectorAll('input[name="qiraa"]');
   for(let i=0;i<qr.length;i++){ qr[i].checked = (qr[i].value===(st.settings.qiraa||"hafs")); }
   const regSel=document.getElementById("regionSel");
