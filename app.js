@@ -438,6 +438,7 @@ function openRecite(key,mode){
     <div class="row" style="margin-top:14px">
       <button class="btn small ghost" id="recPlayGuide">🎧 Écouter le cheikh</button>
       <button class="btn small ghost" id="recCheck" hidden>🎯 Vérifier ma prononciation</button>
+      <button class="btn small ghost" id="recHelp">🔒 Autoriser le micro</button>
     </div>
     <div class="row" id="recActions" style="margin-top:14px">
       <button class="btn ghost" id="recCancel" style="flex:1">Annuler</button>
@@ -457,6 +458,9 @@ function openRecite(key,mode){
   document.getElementById("recValidate").onclick=validateRecitation;
   document.getElementById("recSkip").onclick=skipCurrent;
   document.getElementById("recCheck").onclick=checkPronunciation;
+  document.getElementById("recHelp").onclick=function(){
+    alert("Pour autoriser le micro :\n\niPhone : Réglages → Safari → Microphone → Autoriser, puis rouvrez cette page. Ou dans Safari, touchez « aA » à gauche de l'adresse → Réglages du site → Microphone → Autoriser.\n\nAndroid : Chrome → icône cadenas à gauche de l'adresse → Autorisations → Microphone → Autoriser.\n\nSans micro, vous pouvez réciter à voix haute puis toucher Valider.");
+  };
   if(!navigator.mediaDevices || !window.MediaRecorder){
     document.getElementById("recStatus").textContent="L'enregistrement n'est pas disponible sur ce navigateur. Écoutez le verset, récitez à voix haute, puis validez.";
     document.getElementById("recValidate").disabled=false;
@@ -495,7 +499,9 @@ async function startRecording(){
     if(btn){ btn.classList.remove("recording"); btn.textContent="🎙"; }
     if(stEl) stEl.textContent = err && err.message==="timeout"
       ? "Le micro ne répond pas. Vous pouvez réciter à voix haute puis toucher Valider."
-      : "Micro refusé ou indisponible. Vous pouvez réciter à voix haute puis toucher Valider.";
+      : (err && err.name==="NotAllowedError"
+        ? "Micro bloqué par le téléphone. Touchez « Autoriser le micro » pour la marche à suivre, ou validez sans micro."
+        : "Micro refusé ou indisponible. Vous pouvez réciter à voix haute puis toucher Valider.");
   }
 }
 function onRecStopped(){
