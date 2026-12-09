@@ -69,6 +69,17 @@
   },0);
   pathTex.wrapS=pathTex.wrapT=T.RepeatWrapping; pathTex.repeat.set(2,18);
 
+  function shadowTexture(){
+    var c=document.createElement("canvas"); c.width=c.height=128;
+    var x=c.getContext("2d");
+    var g2=x.createRadialGradient(64,64,2,64,64,62);
+    g2.addColorStop(0,"rgba(40,32,18,.42)");
+    g2.addColorStop(.55,"rgba(40,32,18,.18)");
+    g2.addColorStop(1,"rgba(40,32,18,0)");
+    x.fillStyle=g2; x.fillRect(0,0,128,128);
+    var t=new T.CanvasTexture(c); t.needsUpdate=true; return t;
+  }
+
   function sunTexture(){
     var c=document.createElement("canvas"); c.width=c.height=256;
     var x=c.getContext("2d");
@@ -196,7 +207,9 @@
       scene.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:.85,fog:false})));
     } else {
       var sun=new T.Sprite(new T.SpriteMaterial({map:sunTexture(),transparent:true,depthWrite:false,fog:false}));
-      sun.scale.set(90,90,1); sun.position.set(120,58,-210); scene.add(sun);
+      sun.scale.set(110,110,1); sun.position.set(120,58,-210); scene.add(sun);
+      var disc=new T.Sprite(new T.SpriteMaterial({map:sunTexture(),transparent:true,depthWrite:false,fog:false,opacity:.95}));
+      disc.scale.set(26,26,1); disc.position.copy(sun.position); disc.position.y+=1; scene.add(disc);
     }
 
     scene.add(new T.HemisphereLight(night?0x3c5a72:0xe6f3ff,0xc9a878,night?0.5:0.9));
@@ -230,6 +243,12 @@
     var path=new T.Mesh(ribbonGeometry(curve,3.6,220),new T.MeshStandardMaterial({map:pathTex,color:0xffffff,roughness:1}));
     scene.add(path);
 
+    var shadowTex=shadowTexture();
+    function addShadow(x,z,size){
+      var m=new T.Mesh(new T.PlaneGeometry(size,size),
+        new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:night?0.35:0.55}));
+      m.rotation.x=-Math.PI/2; m.position.set(x,0.015,z); scene.add(m);
+    }
     var palmGroups=[];
     var rayTargets=[];
     for(var pi=0;pi<palms.length;pi++){
@@ -243,6 +262,8 @@
       var palm=buildPalm(palms[pi].stage||1);
       palm.position.set(p.x+n.x*off*side,0,p.z+n.z*off*side);
       palm.rotation.y=pi*1.7;
+      if((palms[pi].stage||1)<2) palm.scale.setScalar(1.3);
+      addShadow(palm.position.x,palm.position.z,3.4);
       palm.userData.surah=palms[pi].surah;
       palm.traverse(function(o){ o.userData.surah=palms[pi].surah; });
       scene.add(palm);
@@ -304,7 +325,7 @@
       lastX=e.clientX; lastY=e.clientY;
       moved+=Math.abs(dx)+Math.abs(dy);
       yaw-=dx*0.005; pitch=Math.max(-0.55,Math.min(0.5,pitch-dy*0.003));
-      yaw=Math.max(-2.2,Math.min(2.2,yaw));
+      yaw=Math.max(-Math.PI,Math.min(Math.PI,yaw));
     });
     window.addEventListener("pointerup",function(e){
       if(!dragging) return;
@@ -329,7 +350,7 @@
       raf=requestAnimationFrame(frame);
       var dt=Math.min(0.05,clock.getDelta());
       if(!paused) dist+=dt*1.45;
-      if(dist>L-4){ dist=L-4; paused=true; }
+      if(dist>L-4){ dist=L-4; if(!paused){ paused=true; canvas.dispatchEvent(new CustomEvent("end")); } }
 
       var t=Math.min(1,dist/L);
       var p=curve.getPointAt(t);
@@ -357,7 +378,7 @@
     return {
       toggle:function(){ paused=!paused; return paused; },
       isPaused:function(){ return paused; },
-      restart:function(){ dist=2; paused=false; },
+      restart:function(){ dist=2; paused=false; yaw=0; pitch=0; },
       dispose:function(){
         cancelAnimationFrame(raf);
         window.removeEventListener("resize",resize);
