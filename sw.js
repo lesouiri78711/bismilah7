@@ -1,4 +1,4 @@
-const CACHE="quran-memo-v20";
+const CACHE="quran-memo-v21";
 const SHELL=["index.html","styles.css","app.js","data.js","manifest.webmanifest"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
