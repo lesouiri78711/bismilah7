@@ -799,7 +799,9 @@ function gardenCard(s){
     </div>
   </div>`;
 }
+var g3dInst=null;
 function renderGarden(){
+  if(g3dInst){ try{g3dInst.dispose();}catch(e){} g3dInst=null; }
   syncGarden();
   const trees=ORDER.filter(function(s){ return surahLearnedCount(s)>0; });
   const n=trees.length;
@@ -853,19 +855,11 @@ function renderGarden(){
   let stars="";
   if(night){ for(let s2=0;s2<50;s2++){ stars+='<span class="star" style="left:'+((s2*89)%worldW)+'px;top:'+((s2*53)%150)+'px"></span>'; } }
 
-  const scene='<div class="world-wrap'+(night?' night':'')+'">'+
-    '<div class="sky"></div>'+
-    (night?'<div class="moon"></div>':'<div class="sun"></div>')+ stars +
-    '<div class="world" id="world">'+
-      '<div class="stage" style="width:'+worldW+'px">'+
-        '<div class="dunes par" data-speed="0.88"><svg viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="M0,150 Q200,110 420,140 T860,132 T1200,150 L1200,220 L0,220 Z" fill="#e2cda1"/><path d="M0,180 Q260,150 520,176 T1000,170 T1200,182 L1200,220 L0,220 Z" fill="#d3b98a" opacity=".8"/></svg></div>'+
-        '<div class="ground"></div>'+
-        '<div class="path par" data-speed="0.93"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0,70 C200,30 400,80 600,50 C800,20 1000,70 1200,44 L1200,90 L0,90 Z" fill="#e9d9b4"/></svg></div>'+
-        decor + plants + grass + flowers +
-      '</div>'+
-    '</div>'+
-    '<div class="world-actions"><button class="walk" data-walk="-1" aria-label="Marcher à gauche">‹</button><button class="walk" data-walk="1" aria-label="Marcher à droite">›</button></div>'+
-    '<div class="world-hint">Glissez le doigt pour vous promener dans le jardin</div>'+
+  const scene='<div class="g3d-wrap">'+
+    '<canvas id="g3d" class="g3d" aria-label="Jardin en trois dimensions"></canvas>'+
+    '<div class="g3d-top"><span class="g3d-name">Le jardin de '+esc(name)+'</span><span class="g3d-count">'+n+' palmier'+(n>1?'s':'')+'</span></div>'+
+    '<div class="g3d-hint">Glissez pour regarder autour de vous</div>'+
+    '<div class="g3d-actions"><button class="g3d-btn" id="g3dPause">Pause</button><button class="g3d-btn" id="g3dBack">Début</button></div>'+
   '</div>';
 
   view.innerHTML='<div class="card"><div class="eyebrow">Le jardin de '+esc(name)+'</div><h2>'+n+' palmier'+(n>1?"s":"")+' le long du sentier</h2>'+
@@ -874,6 +868,19 @@ function renderGarden(){
     scene +
     (gardenSel?gardenCard(gardenSel):'<div class="card"><p class="meta">Touchez un palmier pour voir sa sourate, sa progression et l\'écouter.</p></div>')+
     '<div class="card garden-quote"><p class="meta">« Celui qui plante un arbre et dont un oiseau, un homme ou un animal mange, cela lui est compté comme une aumône. » <span class="ref">Boukhârî, 2320</span></p></div>';
+
+  const cv=document.getElementById("g3d");
+  if(cv && window.Garden3D){
+    try{
+      const pal=trees.map(function(s){ const tt2=BY_NUM[s], lc2=surahLearnedCount(s), rr2=lc2/tt2.verses.length; return {surah:s, stage: rr2<0.25?0:rr2<0.6?1:rr2<1?2:3}; });
+      g3dInst=window.Garden3D.mount(cv,{palms:pal,night:night});
+      cv.addEventListener("palm",function(ev){ gardenSel=ev.detail; renderGarden(); });
+      const pb=document.getElementById("g3dPause");
+      if(pb) pb.onclick=function(){ const p2=g3dInst.toggle(); pb.textContent=p2?"Reprendre":"Pause"; };
+      const bb=document.getElementById("g3dBack");
+      if(bb) bb.onclick=function(){ g3dInst.restart(); const pb2=document.getElementById("g3dPause"); if(pb2) pb2.textContent="Pause"; };
+    }catch(e){ console.warn("3D indisponible",e); }
+  }
 
   const w=document.getElementById("world");
   if(w){
