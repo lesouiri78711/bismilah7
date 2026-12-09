@@ -726,7 +726,6 @@ if(!st.history || !st.history.length){ markDay(); save(); }
 document.getElementById("reciteModal").hidden=true;
 render();
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
-})();
 
 /* ---------- jardin des sourates apprises ---------- */
 let gardenSel=null;
@@ -845,3 +844,4 @@ function renderGarden(){
   });
   bind();
 }
+})();
