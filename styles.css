@@ -204,3 +204,12 @@ body.has-player{padding-bottom:196px}
 
 .world{cursor:grab}
 .world.grabbing{cursor:grabbing}
+
+.g3d-wrap{position:relative;margin:14px 0;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:#cfe6f3}
+.g3d{display:block;width:100%;height:min(62vh,520px);touch-action:none}
+.g3d-top{position:absolute;left:14px;top:12px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.g3d-name{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#3f5548;background:rgba(255,253,248,.82);padding:5px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+.g3d-count{font-size:11px;font-weight:700;color:#3f5548;background:rgba(255,253,248,.82);padding:5px 10px;border-radius:999px}
+.g3d-hint{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:#3f5548;background:rgba(255,253,248,.8);padding:5px 12px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.g3d-actions{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:10px}
+.g3d-btn{pointer-events:auto;border:0;border-radius:999px;padding:9px 18px;font-size:12px;font-weight:700;color:#0f3d2e;background:rgba(255,253,248,.92);box-shadow:0 4px 14px rgba(15,61,46,.18)}
